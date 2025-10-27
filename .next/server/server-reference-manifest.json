@@ -1,0 +1,38 @@
+{
+  "node": {
+    "4a749d9fef53b79cae93c357123b9680dfbcabad": {
+      "workers": {
+        "app/establishments/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22G%3A%5C%5CVAT-APP%5C%5Csrc%5C%5Capp%5C%5Cestablishments%5C%5Cpage.tsx%22%2C%5B%22%24%24ACTION_0%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/establishments/page": "rsc"
+      }
+    },
+    "3b4b3ccf1ef806ff9eb35fe8ff9143cd6167f75e": {
+      "workers": {
+        "app/customers/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22G%3A%5C%5CVAT-APP%5C%5Csrc%5C%5Capp%5C%5Ccustomers%5C%5Cpage.tsx%22%2C%5B%22%24%24ACTION_0%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/customers/page": "rsc"
+      }
+    },
+    "a4c4992d8753774970b6ea224994b2d72a8c6997": {
+      "workers": {
+        "app/items/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22G%3A%5C%5CVAT-APP%5C%5Csrc%5C%5Capp%5C%5Citems%5C%5Cpage.tsx%22%2C%5B%22%24%24ACTION_0%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/items/page": "rsc"
+      }
+    },
+    "014f75affc31ad4db2c698f6d419e1cf9486e168": {
+      "workers": {
+        "app/invoices/page": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22G%3A%5C%5CVAT-APP%5C%5Csrc%5C%5Capp%5C%5Cinvoices%5C%5Cpage.tsx%22%2C%5B%22%24%24ACTION_0%22%5D%5D%5D&__client_imported__=!"
+      },
+      "layer": {
+        "app/invoices/page": "rsc"
+      }
+    }
+  },
+  "edge": {},
+  "encryptionKey": "wZcA3oEg2zbZ1YKxCk8prH8BPvxG9hdiQl/mViqAe3g="
+}

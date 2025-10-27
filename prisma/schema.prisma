@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EstKind {
+  TRADING
+  SERVICE
+}
+
+enum ItemKind {
+  GOODS
+  SERVICE
+}
+
+enum StockKind {
+  IN
+  OUT
+}
+
+model Org {
+  id             String             @id @default(cuid())
+  name           String
+  address        String?
+  tz             String?
+  establishments OrgEstablishment[]
+  customers      Customer[]
+  items          Item[]
+  invoices       Invoice[]
+  imports        Import[]
+  challans       Challan[]
+  boes           BillOfEntry[]
+  vatRates       VatRate[]
+  stockMoves     StockMove[] // ⬅️ added for opposite of StockMove.org
+  createdAt      DateTime           @default(now())
+}
+
+model OrgEstablishment {
+  id         String        @id @default(cuid())
+  orgId      String
+  name       String
+  bin        String
+  kind       EstKind
+  isDefault  Boolean       @default(false)
+  org        Org           @relation(fields: [orgId], references: [id])
+  invoices   Invoice[]
+  imports    Import[]
+  challans   Challan[]
+  boes       BillOfEntry[]
+  stockMoves StockMove[]
+  createdAt  DateTime      @default(now())
+
+  @@index([orgId, bin])
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  orgId     String
+  name      String
+  bin       String?
+  address   String?
+  phone     String?
+  email     String?
+  org       Org       @relation(fields: [orgId], references: [id])
+  invoices  Invoice[]
+  createdAt DateTime  @default(now())
+
+  @@index([orgId, name])
+}
+
+model Item {
+  id           String            @id @default(cuid())
+  orgId        String
+  hsCode       String
+  name         String
+  uom          String
+  kind         ItemKind          @default(GOODS)
+  openingQty   Int
+  active       Boolean           @default(true)
+  org          Org               @relation(fields: [orgId], references: [id])
+  rates        ItemRateVersion[]
+  stockMoves   StockMove[]
+  invoiceLines InvoiceLine[] // ⬅️ added for opposite of InvoiceLine.item
+  boeLines     BoELine[] // ⬅️ added for opposite of BoELine.item
+  createdAt    DateTime          @default(now())
+
+  @@index([orgId, name])
+}
+
+model ItemRateVersion {
+  id            String    @id @default(cuid())
+  itemId        String
+  basis         String
+  unitExVat     Decimal   @db.Decimal(18, 2)
+  vatRate       Decimal   @db.Decimal(5, 4)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  item          Item      @relation(fields: [itemId], references: [id])
+
+  @@index([itemId, effectiveFrom])
+}
+
+model Invoice {
+  id              String           @id @default(cuid())
+  orgId           String
+  establishmentId String
+  customerId      String?
+  date            DateTime
+  invoiceNo       String
+  payment         String
+  lines           InvoiceLine[]
+  customer        Customer?        @relation(fields: [customerId], references: [id])
+  org             Org              @relation(fields: [orgId], references: [id])
+  est             OrgEstablishment @relation(fields: [establishmentId], references: [id])
+  createdAt       DateTime         @default(now())
+
+  @@unique([orgId, invoiceNo])
+  @@index([orgId, establishmentId, date])
+}
+
+model InvoiceLine {
+  id        String  @id @default(cuid())
+  invoiceId String
+  itemId    String
+  qty       Int
+  unitExVat Decimal @db.Decimal(18, 2)
+  vatRate   Decimal @db.Decimal(5, 4)
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  item      Item    @relation(fields: [itemId], references: [id])
+}
+
+model Import {
+  id              String           @id @default(cuid())
+  orgId           String
+  establishmentId String
+  period          String
+  hsCode          String
+  itemName        String
+  uom             String
+  qty             Int
+  boe             String?
+  baseValue       Decimal?         @db.Decimal(18, 2)
+  vat             Decimal?         @db.Decimal(18, 2)
+  org             Org              @relation(fields: [orgId], references: [id])
+  est             OrgEstablishment @relation(fields: [establishmentId], references: [id])
+  createdAt       DateTime         @default(now())
+
+  @@index([orgId, establishmentId, period])
+}
+
+model Challan {
+  id              String           @id @default(cuid())
+  orgId           String
+  establishmentId String
+  date            DateTime
+  psid            String
+  amount          Decimal          @db.Decimal(18, 2)
+  bank            String?
+  note            String?
+  org             Org              @relation(fields: [orgId], references: [id])
+  est             OrgEstablishment @relation(fields: [establishmentId], references: [id])
+  createdAt       DateTime         @default(now())
+
+  @@index([orgId, establishmentId, date])
+}
+
+model BillOfEntry {
+  id              String           @id @default(cuid())
+  orgId           String
+  establishmentId String
+  number          String
+  date            DateTime
+  lines           BoELine[]
+  org             Org              @relation(fields: [orgId], references: [id])
+  est             OrgEstablishment @relation(fields: [establishmentId], references: [id])
+  createdAt       DateTime         @default(now())
+
+  @@unique([orgId, number])
+  @@index([orgId, establishmentId, date])
+}
+
+model BoELine {
+  id                String      @id @default(cuid())
+  boeId             String
+  itemId            String
+  hsCode            String
+  uom               String
+  qty               Int
+  assessablePerUnit Decimal?    @db.Decimal(18, 2)
+  valueAddPct       Decimal?    @db.Decimal(6, 3)
+  declaredUnitExVat Decimal?    @db.Decimal(18, 2)
+  baseValue         Decimal?    @db.Decimal(18, 2)
+  vat               Decimal?    @db.Decimal(18, 2)
+  boe               BillOfEntry @relation(fields: [boeId], references: [id], onDelete: Cascade)
+  item              Item        @relation(fields: [itemId], references: [id])
+}
+
+model StockMove {
+  id              String           @id @default(cuid())
+  itemId          String
+  orgId           String
+  establishmentId String
+  kind            StockKind
+  qty             Int
+  refType         String?
+  refId           String?
+  createdAt       DateTime         @default(now())
+  item            Item             @relation(fields: [itemId], references: [id])
+  org             Org              @relation(fields: [orgId], references: [id])
+  est             OrgEstablishment @relation(fields: [establishmentId], references: [id])
+
+  @@index([orgId, establishmentId, itemId, createdAt])
+}
+
+model VatRate {
+  id            String    @id @default(cuid())
+  orgId         String
+  name          String
+  rate          Decimal   @db.Decimal(5, 4)
+  effectiveFrom DateTime
+  effectiveTo   DateTime?
+  org           Org       @relation(fields: [orgId], references: [id])
+}
